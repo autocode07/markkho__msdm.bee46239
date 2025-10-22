@@ -1,0 +1,10 @@
+matplotlib
+numpy
+scipy
+torch
+tqdm
+pandas
+termcolor
+julia
+frozendict
+cvxpy
