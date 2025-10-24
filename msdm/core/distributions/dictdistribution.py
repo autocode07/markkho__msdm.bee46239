@@ -18,6 +18,7 @@ class UniformDistribution(FiniteDistribution):
             return 1/len(self.support)
         return 0
     def sample(self, *, rng=random):
+        """TODO: Implement this function"""
         return rng.choice(self._support)
 
 class DeterministicDistribution(FiniteDistribution):
