@@ -79,10 +79,6 @@ class DiscreteFactorTable(Distribution):
         except ValueError:
             return -np.inf
 
-    @property
-    def scores(self):
-        return self._scores
-
     def sample(self):
         if len(self.support) == 0:
             return
@@ -227,32 +223,6 @@ class DiscreteFactorTable(Distribution):
             jlogits.append(logit)
         return DiscreteFactorTable(support=jsupport, logits=jlogits)
 
-    def marginalize(self, projection):
-        """
-        Marginalize a factor table based on a projection
-
-        A projection can be a callable, a python expression as a string,
-        a list, or dictionary key.
-        """
-        mexpscores = DefaultAssignmentMap(lambda _ : 0.0)
-        for ele in self.support:
-            #try to call it, then try to evaluate it, then try other things
-            #could be cleaner...
-            try:
-                margele = projection(ele)
-            except TypeError:
-                try:
-                    margele = eval(projection, ele)
-                except SyntaxError:
-                    if isinstance(projection, list):
-                        margele = {v: ele[v] for v in projection}
-                    else:
-                        margele = ele[projection]
-            mexpscores[margele] += np.exp(self.score(ele))
-        margelements, expscores = zip(*mexpscores.items())
-        scores = np.log(expscores)
-        return DiscreteFactorTable(support=margelements, scores=scores)
-
     def __and__(self, other: "DiscreteFactorTable"):
         return self.product(other)
 
@@ -292,15 +262,3 @@ class DiscreteFactorTable(Distribution):
 
     def __eq__(self, other):
         return self.support == other.support and self.logits == other.logits
-
-    def isclose(self, other):
-        # This implementation avoids comparing the lengths of
-        # support since it's possible to have entries that are near-zero,
-        # the default value when asking for a probability.
-        # Instead, this implementation checks every assigned probability
-        # in each, ensuring the value is close in the other distribution.
-        for first, second in [(self, other), (other, self)]:
-            for s, p in first.items():
-                if not np.isclose(p, second.prob(s)):
-                    return False
-        return True
