@@ -24,20 +24,15 @@ class FiniteDistribution(Distribution[Event]):
     def __len__(self):
         return len(self.support)
 
-    def sample(self, *, rng=random, k=1) -> Event:
-        support = self.support
-        if not isinstance(support, (list, tuple)):
-            support = tuple(support)
-        if len(support) == 1:
-            return support[0]
-        s = rng.choices(
-            population=support,
-            weights=tuple(self.probs),
-            k=k
-        )
+    def sample(self, *, rng=random, k=1) ->Event:
+        """TODO: Implement this function"""
+        events = list(self.support)
+        weights = [self.prob(e) for e in events]
+    
         if k == 1:
-            return s[0]
-        return s
+            return rng.choices(events, weights=weights, k=1)[0]
+        else:
+            return rng.choices(events, weights=weights, k=k)
 
     def items(self) -> Sequence[Tuple[Event, float]]:
         for e in self.support:
